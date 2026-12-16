@@ -1,0 +1,49 @@
+# 构建产物
+build/
+cmake-build-*/
+out/
+bin/
+lib/
+
+# 编译中间文件
+*.o
+*.obj
+*.so
+*.dylib
+*.a
+*.lib
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CMakeUserPresets.json
+Makefile
+Ninja*
+
+# Qt 相关
+*.user
+*.user.*
+*.autosave
+*.qmlc
+*.jsc
+.qmake.stash
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+
+# IDE
+.idea/
+.vscode/
+*.pro.user
+
+# 系统
+Thumbs.db
+Desktop.ini
+.DS_Store
