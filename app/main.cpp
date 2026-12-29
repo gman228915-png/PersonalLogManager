@@ -1,106 +1,52 @@
 #include <QApplication>
-#include <QPushButton>
-#include <QWidget>
-#include <QLabel>
-#include <QDebug>
-#include <QVBoxLayout>
-#include <QObject>
-#include "models/Task.h"
-#include "services/TaskService.h"
-#include "ui/page/TaskPage.h"
-#include "ui/page/LogManagerWidget.h"
-#define Q_0
+#include <QIcon>
+#include <QMessageBox>
+#include <QPainter>
+#include <QPixmap>
+
+#include "database/DatabaseManager.h"
+#include "ui/MainWindow.h"
+
+namespace {
+//程序图标：亮黄圆角方块里写一个 D，同时作为托盘图标
+QIcon buildAppIcon() {
+    QPixmap pixmap(64, 64);
+    pixmap.fill(Qt::transparent);
+
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setBrush(QColor("#F7DE45"));
+    painter.setPen(QColor("#E0C42C"));
+    painter.drawRoundedRect(QRectF(3, 3, 58, 58), 14, 14);
+
+    QFont font = painter.font();
+    font.setBold(true);
+    font.setPixelSize(34);
+    painter.setFont(font);
+    painter.setPen(QColor("#3A3325"));
+    painter.drawText(pixmap.rect(), Qt::AlignCenter, QStringLiteral("D"));
+    return QIcon(pixmap);
+}
+}
+
 int main(int argc, char *argv[]) {
     //1.创建Qt应用程序对象
     QApplication a(argc, argv);
-#ifdef Q_O
-    //2.创建主窗口
-    QWidget w;
-    w.setWindowTitle("Person Manager");
-    w.resize(800, 600);
-    //3.创建标题
-    QLabel *titile = new QLabel("日志管理");
+    a.setApplicationName("Daily Record");
+    a.setApplicationDisplayName("Daily Record");
+    a.setWindowIcon(buildAppIcon());
+    //收进托盘后没有可见窗口也不退出，退出统一走托盘菜单
+    a.setQuitOnLastWindowClosed(false);
 
-    //4.创建按钮
-    QPushButton *button = new QPushButton("点击测试");
-
-    //5.创建垂直布局
-    QVBoxLayout *layout = new QVBoxLayout(&w);
-    layout->addWidget(titile);
-    layout->addWidget(button);
-
-    //6.连接点击事件
-    QObject::connect(button,&QPushButton::clicked,[&]() {
-       titile->setText("按钮点击成功");//修改title的字体状态
-        qDebug()<<"personal Manager测试成功";
-    });
-    //7.显示窗口
-    w.show();
-#endif
-
-#ifdef Q_1
-    Task task("学习Qt","完成个人事务系统");
-
-    qDebug()<<"任务名称："<<task.getTitle();
-    qDebug()<<"任务描述："<<task.getDescriptiom();
-    qDebug()<<"完成状态："<<task.isCompleted();
-
-    task.setCompleted(true);
-    qDebug()<<"修改后的完成状态："<<task.isCompleted();
-    return 0;
-
-#endif
-
-#ifdef Q_TaskService
-    //创建任务管理对象
-    TaskService service;
-    //1.添加任务
-    Task task1("学习Qt","学习Qt基础知识");
-    Task task2("完成项目","完成PersonalManager");
-    service.addTask(task1);
-    service.addTask(task2);
-
-    qDebug()<<"当前任务数量"<<service.getTaskCount();
-    //2.查询任务
-    QList<Task> tasks = service.getAllTasks();
-
-    for (const Task &task:tasks) {
-        qDebug()<<"任务名称："<<task.getTitle();
-        qDebug()<<"任务描述："<<task.getDescription();
+    //2.先打开 SQLite（首次运行会自动建库建表），两个界面都靠它读写数据
+    if (!DatabaseManager::instance().open()) {
+        QMessageBox::critical(nullptr, "数据库错误",
+                              "无法打开本地 SQLite 数据库，程序即将退出。");
+        return 1;
     }
 
-    //3.修改任务
-    Task newTask("学习C++","学习C++面向对象");
-    service.updateTask(0,newTask);
-    qDebug()<<"修改后的第一个任务"
-    <<service.getAllTasks()[0].getTitle();
-
-    //4.删除任务
-    service.removeTask(1);
-    qDebug()<<"删除后的任务数量："
-            <<service.getTaskCount();
-    return 0;
-
-#endif
-
-#ifdef Q_TaskListWidget
-    //创建任务界面
-    TaskPage page;
-    //设置窗口大小
-    page.resize(600,400);
-    //显示窗口
-    page.show();
-#endif
-
-// #ifdef Q_logWidget
-    LogManagerWidget w;
-    w.resize(600,500);
-    //加载背景图片
-    w.setBackgroundImage(":/images/src/resources/images/sticky_note.png");
-    //显示窗口
+    //3.只显示每日日志这一个窗口，日志管理窗口由托盘菜单调出
+    MainWindow w;
     w.show();
     return a.exec();
-
-// #endif
-    return QApplication::exec();
 }
