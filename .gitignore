@@ -1,0 +1,14 @@
+cmake-build-*/
+build/
+out/
+.idea/
+.vscode/
+*.user
+dist/
+*.db
+*.sqlite
+*.sqlite3
+CMakeCache.txt
+CMakeFiles/
+Thumbs.db
+desktop.ini
